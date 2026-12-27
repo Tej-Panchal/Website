@@ -50,4 +50,3 @@ Each currently shows a "not yet implemented" notice in the footer.
 
 - [ ] Update Resume.pdf (it predates the MSCM program)
 - [ ] Add Foster Excel and Foster R certificate PDFs
-- [ ] Replace illustrations with real photos, if wanted

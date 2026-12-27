@@ -5,22 +5,29 @@ $('#yr').textContent = new Date().getFullYear();
 
 // mobile menu
 const nav = $('#nav'), menu = $('#menu');
-const setMenu = open => { nav.classList.toggle('open', open); menu.setAttribute('aria-expanded', open); };
+const setMenu = open => { nav.classList.toggle('open', open); menu.setAttribute('aria-expanded', open); $('.bar').classList.toggle('menu-open', open); };
 menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
 nav.addEventListener('click', e => { if (e.target.closest('a,button')) setMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 
-// scroll: progress bar, active section, back to top
-const links = $$('#nav a'), sections = links.map(a => $(a.hash));
+// scroll: progress bar, glass header, back to top
+const links = $$('#nav a'), bar = $('.bar');
+let cur = '';
+const atEnd = () => document.documentElement.scrollHeight - innerHeight - scrollY < 4;
+const mark = () => links.forEach(a => a.classList.toggle('active', a.hash === '#' + (atEnd() ? 'contact' : cur)));
 const onScroll = () => {
   const max = document.documentElement.scrollHeight - innerHeight;
   $('#progress').style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  bar.classList.toggle('scrolled', scrollY > 10);
   $('#top').classList.toggle('show', scrollY > 600);
-  let cur = '';
-  sections.forEach(s => { if (s.getBoundingClientRect().top <= innerHeight * .35) cur = s.id; });
-  if (max - scrollY < 4) cur = 'contact';
-  links.forEach(a => a.classList.toggle('active', a.hash === '#' + cur));
+  mark();
 };
+// scroll-spy: whichever section crosses a line 35% down the screen is current
+const spy = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting) cur = e.target.id; });
+  mark();
+}, { rootMargin: '-35% 0px -64% 0px' });
+$$('main > section').forEach(s => spy.observe(s));
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
 // reveal and count-up
@@ -62,9 +69,9 @@ $$('[data-tabs]').forEach(list => {
 // hero tilt
 const tilt = $('#tilt');
 if (!still && matchMedia('(pointer: fine)').matches) {
-  tilt.addEventListener('pointermove', e => { const r = tilt.getBoundingClientRect();
-    tilt.style.transform = `perspective(900px) rotateY(${((e.clientX - r.left) / r.width - .5) * 8}deg) rotateX(${(.5 - (e.clientY - r.top) / r.height) * 8}deg)`; });
-  tilt.addEventListener('pointerleave', () => tilt.style.transform = '');
+  tilt.addEventListener('pointermove', e => { tilt.style.transitionDuration = '.15s'; const r = tilt.getBoundingClientRect();
+    tilt.style.transform = `perspective(900px) rotateY(${((e.clientX - r.left) / r.width - .5) * 14}deg) rotateX(${(.5 - (e.clientY - r.top) / r.height) * 14}deg)`; });
+  tilt.addEventListener('pointerleave', () => { tilt.style.transitionDuration = ''; tilt.style.transform = ''; });
 }
 
 // "not implemented" notice
